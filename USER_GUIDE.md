@@ -1,0 +1,120 @@
+# micro-phone user guide
+
+micro-phone turns your Android phone into your computer's **microphone, speaker, mouse and keyboard**. It has two parts that work together:
+
+| On your phone | On your computer |
+|---|---|
+| The **micro-phone** Android app | The **micro-phone** desktop app for Windows 10/11 or Linux |
+
+You need both. Get the latest version of each from [Releases](https://github.com/itonai2026-cmd/micro-phone/releases/latest).
+
+---
+
+## 1. Set up (once)
+
+1. **Install the computer app.**
+   - **Windows:** run `micro-phone-<version>.exe` (or the `.msi`). If Windows says *"Windows protected your PC"*, click **More info → Run anyway** (the installer isn't signed yet). When micro-phone offers to install the free **VB-CABLE** driver, say yes; it's needed for the microphone.
+   - **Linux:** install `micro-phone_<version>_amd64.deb` (Debian/Ubuntu) or `phoneinput-<version>.x86_64.rpm` (Fedora/openSUSE).
+2. **Install the phone app**: `micro-phone-<version>.apk` (Android 8.0 or newer). When the app opens for the first time it shows you the download link for the computer app. Tap **Send link** to send it to your computer.
+3. **Open micro-phone on both.**
+
+## 2. Connect
+
+Pick one way to connect:
+
+| Way | What to do |
+|---|---|
+| **Wi-Fi** (easiest) | Phone and computer on the same network. The computer appears in the phone's list; tap it. |
+| **QR code** | Not in the list? Tap **Scan the QR code** on the phone and scan the code shown on the computer. |
+| **USB** (steadiest) | Turn on *USB debugging* on the phone (Settings › About phone › tap *Build number* 7 times › Developer options). Plug in the cable, then on the phone tap **USB › Connect over USB**. |
+| **Bluetooth** | Pair the phone with the computer in the system settings first, then pick the computer under **Bluetooth**. |
+
+Once connected, the phone shows **Overview**, your control hub: switches for the microphone and speaker, buttons for the mouse and keyboard, quick shortcuts, and **Disconnect**.
+
+## 3. Microphone
+
+- Turn the mic on or off on **Overview**. On the **Mic** screen, the big button mutes and unmutes.
+- In your call or recording app (Zoom, Teams, Discord, OBS…), pick this microphone:
+  - **Windows:** *CABLE Output (VB-Audio Virtual Cable)*
+  - **Linux:** *micro-phone Microphone*
+- Choose which of the phone's microphones to use and how much background noise to remove in **Settings › Audio**.
+
+## 4. Speaker
+
+Turn on **Speaker** to hear the computer's sound on the phone. If you also use the phone's microphone, wear headphones or turn on **Echo cancellation** in Settings, so the call doesn't hear itself.
+
+## 5. Mouse
+
+The first time you open **Mouse** or **Keyboard**, the computer asks whether this phone may control it. Click **Allow** on the computer. It remembers the phone next time.
+
+**Linux only:** the first time, the computer app shows **Enable**. Click it and enter your password, so micro-phone can create its virtual mouse and keyboard.
+
+### Touchpad
+
+| Gesture | Does |
+|---|---|
+| Move one finger | Moves the pointer (faster swipes go further) |
+| Tap | Left click |
+| Two-finger tap | Right click |
+| Three-finger tap | Middle click |
+| Two fingers up/down/sideways | Scroll |
+| Double-tap, then keep moving | Drag (or turn on **Drag lock**) |
+| Three-finger swipe sideways | Switch app |
+| Three-finger swipe up / down | Show all windows / show the desktop |
+
+There are also **Left / Middle / Right** buttons below the pad, and a metal scroll wheel in the pad's bottom-right corner. It turns in notches like a real mouse wheel: each notch scrolls one step with a click, and when you let go it settles into the nearest notch. Tap the wheel without turning it for a middle click, like pressing down on a mouse wheel. Drag the wheel to scroll, flick it to keep it spinning, or hold your finger near its top or bottom to keep scrolling without lifting (the closer to the end, the faster). A flick with two fingers on the pad glides on too; touch again to stop it.
+
+**Full screen:** tap the full screen icon next to the keyboard icon at the top of the Mouse tab. The touchpad then fills the whole screen. **Buttons** (top left) shows or hides Left / Middle / Right and Drag lock, **Keyboard** (top right) opens the keyboard, and the wheel sits in the bottom-right corner. Use your phone's Back gesture to leave full screen. Change **Pointer speed**, **Scroll speed**, **Natural scrolling** and **Tap to click** in **Settings › Mouse**.
+
+### Air mouse
+
+Point the top of the phone at the screen, **hold the circle** and turn the phone to move the pointer. Let go to stop. Adjust **Sensitivity** with the slider. (Only shown on phones with a gyroscope.)
+
+### Presenter
+
+Big **Next / Previous** buttons for slides, **Start show** (F5) / **End show** (Esc), **Black screen**, a timer, and media keys (play/pause, tracks, volume). **Hold for laser** turns on PowerPoint's laser pointer (Ctrl+L) and moves it with the phone.
+
+## 6. Keyboard
+
+- Type with your phone's own keyboard.
+  - **Live:** each key goes to the computer as you type, including Backspace and autocorrect.
+  - **On Enter:** write a line, then press Enter to send it all at once.
+  - Tap the **Live / On Enter** button at the top to switch.
+- The **key bar** has Esc, Tab, arrows, Home, End, Page Up/Down, Delete, Backspace, Enter, and **Fn** for F1–F12.
+- **Ctrl, Alt, Win and Shift** stay pressed for the next key. For example, tap **Ctrl**, then type **c** for Ctrl+C.
+- **Shortcuts:** Copy, Paste, Undo, Switch app, Show desktop, Lock, Play/Pause and volume, one tap each.
+- There's a small touchpad on the Keyboard screen too, when there's room.
+
+### Vibration
+
+The phone gives short vibrations so you can feel what happened without looking:
+
+| You feel | When |
+|---|---|
+| A light tick for each step | Scrolling, with two fingers or the scroll strip, like the notches of a mouse wheel |
+| One tap | A click, a PC key, a switch or a new mode / mic choice |
+| A quick double tick | A drag starts, or **Drag lock** turns on |
+| A firm pulse / a lighter one | Mute / unmute |
+| A confirm buzz / a different "lost" buzz | The phone connects / the connection drops |
+| A small bump | A slider reaches its end |
+
+Turn them off in **Settings**: **Vibrate on click and scroll** (Mouse), **Vibrate on PC keys** (Keyboard) and **Vibrate on actions** (While streaming).
+
+The **scroll wheel** (the ridged strip beside the touchpad) also clicks softly for each notch. Turn that off with **Scroll wheel sound** in **Settings › Mouse**, for example during a call, since your mic may pick it up.
+
+## 7. Troubleshooting
+
+| Problem | Try |
+|---|---|
+| The computer doesn't appear on Wi-Fi | Same network? Allow UDP ports **5823** and **5824** in the computer's firewall, or use **Scan the QR code** or USB. |
+| "Update micro-phone on the computer" | The computer app is older than the phone app. Install the latest from Releases. |
+| "Waiting for …" on Mouse / Keyboard | Click **Allow** in the micro-phone window on the computer. |
+| "Not allowed" | You clicked *Don't allow*. Tap **Ask again** on the phone and click **Allow** on the computer. |
+| Mouse doesn't work in some windows (Windows) | Windows doesn't let apps control windows opened *as administrator*, or the sign-in screen. |
+| Odd characters when typing (Linux) | Linux text is typed with a US keyboard layout; characters without a key are skipped. |
+| Pointer feels jumpy | Use 5 GHz Wi-Fi or USB. |
+| Others can't hear me | In the call app, choose the micro-phone microphone (see section 3). Check you're not muted. |
+
+To stop a phone from controlling the computer, click **Stop** on its control card in the computer's micro-phone window.
+
+Found a bug? [Open an issue](https://github.com/itonai2026-cmd/micro-phone/issues).

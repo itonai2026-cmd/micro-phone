@@ -1,0 +1,34 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+/LINUX_TESTING.md
+# Agent / internal files (kept local)
+AGENTS.md
+CLAUDE.md
+.claude/
+docs/
+
+# Signing
+*.jks
+*.keystore
+
+/vedio_recordings
+/test-output
+/promo
+/screen_shots
+/compressed
+# Google Play bundles (uploaded to Play Console by hand)
+/play-store
+*.aab
+
+# graphify knowledge graph (local)
+graphify-out/
+
+# Superseded standalone prototype; retained locally for reference
+/prototype/
+/assets/images/
