@@ -93,7 +93,7 @@ android {
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.github.itonai2026.microphone"
+        applicationId = "ro.itonai.microphone"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = appVersion.split('.').fold(0) { code, part -> code * 100 + part.toInt() }
