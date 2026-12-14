@@ -1,2 +1,124 @@
 # micro-phone
-Use phone microphone to desktop pc
+
+Use your Android phone as a microphone, speaker, mouse and keyboard for your Windows or Linux (beta) computer, over Wi-Fi, USB or Bluetooth.
+
+**New here? Read the [user guide](USER_GUIDE.md).** You need the app on both the phone and the computer.
+
+![micro-phone app icon](assets/micro-phone-icon.png)
+
+The phone app captures the mic and streams it to the desktop app, which plays it into a virtual microphone that Discord, Zoom, OBS and other apps can select. The phone can also play the computer's audio back ("phone as speaker"), and work as the computer's touchpad, air mouse, presentation remote and keyboard.
+
+## Features
+
+- **Three links**: Wi-Fi (auto-discovery or QR code), USB (via `adb reverse`) and Bluetooth (RFCOMM).
+- **Multiple phones**: up to 8 connected at once; pick the active one from the sidebar, tray menu or Ctrl+1…9.
+- **Opus compression** (96 kbit/s, low-delay) with PCM fallback, and an adaptive jitter buffer with packet-loss concealment.
+- **On-phone audio processing**: noise suppression (Off / Light / Strong) that runs inside micro-phone, plus the phone's echo cancellation and automatic gain.
+- **Phone as speaker**: stream the computer's audio to the phone in stereo Opus.
+- **Mouse and keyboard**: touchpad with gestures (tap, two-finger scroll and right click, drag, three-finger swipes), gyroscope air mouse, presenter remote with laser, and a keyboard with live typing and PC keys (Esc, Tab, arrows, F1–F12, sticky Ctrl/Alt/Win/Shift). Built for low lag: touches are sent the moment they happen and applied on arrival. Each phone must be allowed on the computer first. Windows uses SendInput; Linux uses uinput (works on Wayland and X11, one-time **Enable** with your password).
+- **Screen sharing and control, both ways** (new in 1.4.0): see and use the phone from the computer, or the computer from the phone. Full phone control uses USB or Wireless debugging; Basic mode works without it. Each side must allow it first. On the phone, pinch or mark an area to zoom into the computer's screen, scroll with two fingers or a floating wheel, and tap **?** for the gestures. Wireless debugging pairs by QR code: **Wireless setup** on the computer.
+- **Halo design**: a dark, high-contrast look with colour that means something (mint for sound, blue-violet for mouse and keyboard, amber when muted, coral for disconnect), smooth motion, and layouts that fit small phones, curved-edge screens, landscape and tablets.
+- **Feels like real hardware**: short vibrations for scroll steps (like mouse-wheel notches), clicks, drags, mute, switches, slider ends and connect / disconnect, played on the vibration motor so they work on every phone. A knurled metal scroll wheel sits in the touchpad's corner (the pad gets the full width, and there's a full screen touchpad mode); it turns under your finger, clicks softly each notch, keeps spinning after a flick, and keeps scrolling while you hold near its top or bottom. Two-finger scrolling glides on after a flick too. On the touchpad, the dots are pulled towards your fingers and light up, then spring back when you let go. Vibration and the wheel sound can each be turned off in Settings.
+- **No echo in screen shares (Windows)**: the virtual mic bypasses the Windows mixer, so Discord Go Live / OBS desktop audio do not replay your voice.
+- **Guided VB-CABLE install** on Windows (downloads VB-Audio's official setup; you confirm it).
+
+## Project layout
+
+One Kotlin Multiplatform module, `composeApp` (Compose Multiplatform 1.11, Kotlin 2.3, AGP 8.13):
+
+| Source set | Contents |
+|---|---|
+| `commonMain` | Wire protocol (`protocol/`), level metering (`audio/`), theme tokens, icons and shared UI components (`ui/`) |
+| `commonTest` | Protocol, pairing, jitter buffer and noise suppressor tests |
+| `androidMain` | `MainActivity`, `AppSettings`, `QrPairing`; `ui/` (Welcome / Guide, Connect, the connected shell with Overview / Mic / Mouse / Keyboard, Settings, Bluetooth panel); `stream/InputChannel` (mouse and keyboard sender); `stream/` (`StreamService` foreground service, `StreamEngine` AudioRecord → link, `Links` Wi-Fi/USB/Bluetooth transports, `SpeakerPlayer`, `DiscoveryClient`) |
+| `desktopMain` | `Main.kt` (window + tray), `DesktopController`; `net/` (`StreamServer`, `DiscoveryResponder`, `AdbBridge`, `BluetoothBridge` + `bluetooth/` RFCOMM per OS, `SpeakerStreamer`); `audio/` (`AudioPump`, `VirtualMic`, `WasapiOutput`, `WasapiLoopback`, `PulseMonitorCapture`, `VbCableInstaller`); `win/` (JNA COM / Core Audio helpers); `input/` (`InputRouter`, `WindowsInput` SendInput, `LinuxUinput`); `ui/` |
+| `desktopTest` | UDP loopback stream server and frame assembler tests |
+
+## Download
+
+Get the latest build from [Releases](https://github.com/itonai2026-cmd/micro-phone/releases):
+
+| Platform | File |
+|---|---|
+| Android 8.0+ | `micro-phone-<version>.apk` |
+| Windows 10/11 | `micro-phone-<version>.exe` or `micro-phone-<version>.msi` (same installer, pick either) |
+| Linux (Debian / Ubuntu) — beta | `micro-phone_<version>_amd64.deb` |
+| Linux (Fedora / openSUSE) — beta | `phoneinput-<version>.x86_64.rpm` |
+
+Windows: the installer adds micro-phone to the Start Menu and the desktop. To start it automatically when you sign in, tick **Start with Windows** in its tray menu.
+
+Linux support is **beta**: it has not yet been tested end to end on real hardware, so please report any issues. macOS and iOS are planned.
+
+## Updates
+
+micro-phone updates itself from this repository's [Releases](https://github.com/itonai2026-cmd/micro-phone/releases):
+
+- It checks when it starts and every few hours (desktop) or when you open it (Android), then downloads the new version in the background. Android only downloads on Wi-Fi or another unmetered network. Each download is checked against the release's `SHA256SUMS.txt`.
+- When the download is ready, a banner offers **Restart to update** (desktop) or **Install** (Android). Nothing installs until you choose it.
+- **Windows** runs the new MSI, whichever installer you used (approve the UAC prompt), then restarts micro-phone.
+- **Linux** installs the new `.deb`/`.rpm` through your package manager (enter your password in the polkit prompt), then restarts micro-phone. Copies not installed from a package only get a link to the releases page.
+- **Android** asks once to let micro-phone install apps and shows Android's install confirmation. On Android 12+ later updates usually install without asking.
+- To turn automatic checks off: Settings › Updates on Android, or **Update automatically** in the tray menu on desktop. The sidebar (desktop) and Settings (Android) can check manually.
+
+## Build & run
+
+Requires JDK 17+ and the Android SDK (`local.properties` → `sdk.dir`).
+
+```bash
+./gradlew :composeApp:desktopTest        # protocol, jitter buffer and UDP loopback tests
+./gradlew :composeApp:run                # desktop app
+./gradlew :composeApp:assembleGithubDebug   # Android APK → composeApp/build/outputs/apk/github/debug/
+./gradlew :composeApp:installGithubDebug    # install on a connected phone
+./gradlew :composeApp:bundlePlayRelease     # Google Play bundle → composeApp/build/outputs/bundle/playRelease/
+./gradlew :composeApp:packageDistributionForCurrentOS   # MSI (needs WiX) / DEB / RPM
+```
+
+The Android app has two builds of the same code: **github** (the APK on GitHub Releases, which updates itself from there) and **play** (for Google Play: Play delivers updates, so it has no self-updater and no install-packages permission). Both use the package name `app.phoneinput`; Google re-signs the Play build, so the two can't update each other. Privacy policy: [PRIVACY.md](PRIVACY.md).
+
+The Windows app is also built as a **Microsoft Store** package (`composeApp/packaging/msix/make-msix.ps1` after `createDistributable`; identity in `AppxManifest.xml`). It's the same app: when it runs from the Store package it turns off the GitHub updater (Check for updates opens its Store page) and uses Windows' Startup apps setting for "Start with Windows". CI uploads the `.aab` and `.msix` as separate `play-store` and `microsoft-store` artifacts; neither is attached to GitHub releases.
+
+## Virtual microphone setup
+
+- **Windows**: install the free [VB-CABLE](https://vb-audio.com/Cable/) driver (micro-phone offers to download and launch VB-Audio's setup if it is missing). micro-phone plays into *CABLE Input*; choose **CABLE Output (VB-Audio Virtual Cable)** as the microphone in other apps.
+- **Linux**: works out of the box on PipeWire desktops (Ubuntu 22.10+, Fedora, etc.) using the `pw-loopback`/`pw-cat` tools from `pipewire-bin`; on PulseAudio it uses `pactl`/`pacat` (package `pulseaudio-utils`). micro-phone creates a **micro-phone Microphone** source on start and removes it on exit.
+
+Allow micro-phone through the firewall: UDP **5823** (audio) and **5824** (discovery), and TCP **5826** (screen sharing). TCP 5825 (USB) listens on 127.0.0.1 only. Windows asks the first time the app starts.
+
+## Protocol (v2)
+
+UDP; every packet starts with `P I <version=2> <type>`. Audio is 48 kHz mono s16le in 10 ms frames (960 bytes + 12-byte header). The phone broadcasts `Discover` to port 5824; desktops reply `Announce`. On port 5823: `Hello` → `HelloAck`, then `Audio` frames, `Ping`/`Pong` every second, `Bye` to end. Up to 8 devices can be connected; the desktop plays one (the active device, chosen in the sidebar, tray menu or with Ctrl+1…9) and tells each phone its role with `State` (active / standby). A session ends after 3 s of silence. See `composeApp/src/commonMain/kotlin/app/phoneinput/protocol/Protocol.kt`.
+
+## Connecting
+
+- **QR**: the desktop shows a QR code (empty state, or sidebar › Show QR code). In the phone app tap **Scan the QR code**; it encodes `micro-phone://connect?n=<name>&h=<ips>&p=5823&os=<code>` and also opens micro-phone from the phone's camera app. Scanning uses Google's code scanner (Play services), so the app needs no camera permission.
+- **Wi-Fi list**: computers on the same network appear automatically (UDP broadcast on 5824).
+- **USB**: turn on USB debugging on the phone and plug it in. The desktop finds `adb` (PATH, Android SDK, or downloads Google's platform-tools on request) and keeps `adb reverse tcp:5825 tcp:5825` in place; in the app choose **USB › Connect over USB**. The phone then talks to `127.0.0.1:5825`, carried over the cable as TCP with `<u16 length><packet>` framing (adb only forwards TCP). This also works over Wi-Fi debugging.
+- **Bluetooth**: pair the phone with the computer in the OS Bluetooth settings first. The desktop keeps an RFCOMM server open (JNA: Winsock `AF_BTH` on Windows, BlueZ sockets on Linux) and retries every 5 s while Bluetooth is off; in the app choose **Bluetooth** and pick the paired computer. Same `<u16 length><packet>` framing as USB. Windows publishes an SDP record for service UUID `5f1d6c2a-8b3e-4a7d-9c55-2e7b1f0a9d43`; BlueZ only takes SDP records over D-Bus, so on Linux the desktop binds the first free channel of 22–25 and the phone tries those. Bandwidth is ~100 KB/s (48 kHz mono PCM), which classic Bluetooth handles but with less headroom than Wi-Fi/USB.
+- **Audio path**: the phone offers Opus (Concentus, pure Java, low-delay CELT mode, 96 kbit/s) in Hello and the desktop picks it in HelloAck (optional trailing codec byte, so older builds fall back to PCM); toggle under Settings › Compression. USB/Bluetooth links write from a queue on their own thread (never blocking the mic), batch the backlog after a stall and drop the oldest past ~300 ms. The desktop jitter buffer adapts its depth to the measured arrival jitter (6 s window, 30–250 ms), trims back when the link calms, fills short Opus gaps with Opus concealment and fades out instead of cutting to silence.
+- **Phone as speaker**: on the phone's Live screen, **Play computer audio here** asks the computer (SpeakerRequest, repeated every second) to send what it is playing. The desktop captures its default output only while some phone wants it — Windows: WASAPI loopback via JNA COM, following default-device changes; Linux: `parec` on `@DEFAULT_MONITOR@` — paces it at exactly one 10 ms frame (silence when idle), encodes stereo Opus 128 kbit/s once and sends it to each listening phone over its existing link. The phone decodes into the shared adaptive `JitterBuffer` and plays through a low-latency AudioTrack (media volume). The PC keeps playing through its own speakers too.
+- **No echo through screen sharing (Windows)**: the virtual mic is written to CABLE Input in WASAPI **exclusive** mode (24-bit stereo, ~40 ms buffer), which bypasses the Windows mixer, so loopback captures such as Discord Go Live / OBS desktop audio cannot pick up the voice and replay it to viewers. Falls back to shared Java Sound (logged) if another app holds CABLE Input or exclusive mode is disabled. "Play computer audio here" captures with process loopback of every app **except micro-phone** (Windows 10 2004+; older Windows falls back to default-device loopback), so the phone never receives its own voice or the "Listen on this computer" monitor.
+
+## Logs
+
+- Desktop: `%LOCALAPPDATA%\micro-phone\logs\phoneinput.log` (Linux: `~/.local/state/phoneinput/phoneinput.log`)
+- Android: `adb logcat -s micro-phone`
+
+## Troubleshooting
+
+- **Phone doesn't see the computer**: both must be on the same network and subnet; check the firewall rules above, or connect by QR / USB instead.
+- **Echo of your voice**: if the computer plays out loud, turn on Settings › Echo cancellation on the phone or use headphones. "Listen on this computer" plays through the speakers, so screen shares will include it.
+- **No sound in other apps (Windows)**: select *CABLE Output* as the microphone. micro-phone holds CABLE Input in exclusive mode, so other apps cannot play into it while it runs.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Not yet implemented
+
+a custom Windows driver, global mute hotkey, iOS app, light theme, bundled Inter / JetBrains Mono fonts.
+
+## License
+
+This derived project remains under [GPL-3.0](LICENSE). The upstream project's
+additional terms under section 7 apply to PhoneInput's name and icon;
+micro-phone uses its own name and icon. See [TRADEMARKS.md](TRADEMARKS.md).
