@@ -46,7 +46,7 @@ class PcScreenClient(private val host: Host, private val deviceName: String) : A
     @Volatile private var socket: Socket? = null
     @Volatile private var out: OutputStream? = null
 
-    private val codecLock = Object()
+    private val codecLock = Any()
     private var codec: MediaCodec? = null
     private var surface: Surface? = null
     private var config: ByteArray? = null
