@@ -16,6 +16,7 @@ docs/
 # Signing
 *.jks
 *.keystore
+/secrets/
 
 /vedio_recordings
 /test-output
