@@ -1,5 +1,7 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -9,7 +11,7 @@ plugins {
 }
 
 /** App version for the APK and desktop installers; CI passes the tag (v1.2.3 → 1.2.3) with -PappVersion. */
-val appVersion = (findProperty("appVersion") as String?)?.removePrefix("v") ?: "0.1.0"
+val appVersion = (findProperty("appVersion") as String?)?.removePrefix("v") ?: "0.1.1"
 
 /** JavaCPP platform of the machine building the desktop app (installers are built on each OS). */
 val nativePlatform: String = run {
@@ -174,11 +176,56 @@ compose.desktop {
             licenseFile.set(rootProject.file("LICENSE"))
             linux {
                 packageName = "micro-phone"
+                shortcut = true
                 appCategory = "sound"
                 menuGroup = "AudioVideo;Audio;"
                 debMaintainer = "micro-phone maintainers"
                 rpmLicenseType = "GPL-3.0-only"
                 iconFile.set(project.file("packaging/icon.png"))
+            }
+        }
+    }
+}
+
+// jpackage does not expose Debian maintainer scripts through Compose's DSL. Add a postinst
+// script to the generated .deb so UFW permits the Wi-Fi audio and discovery ports.
+val debFirewallPostinst = layout.projectDirectory.file("packaging/linux/postinst")
+tasks.configureEach {
+    if (name == "packageDeb") {
+        inputs.file(debFirewallPostinst)
+        notCompatibleWithConfigurationCache("Adds the UFW post-install script to the generated Debian package.")
+        doLast {
+            val debDirectory = layout.buildDirectory.dir("compose/binaries/main/deb").get().asFile
+            val deb = debDirectory.listFiles { file -> file.isFile && file.extension == "deb" }
+                ?.maxByOrNull { it.lastModified() }
+                ?: error("packageDeb completed without a .deb in ${debDirectory.absolutePath}")
+
+            val tempParent = layout.buildDirectory.dir("tmp").get().asFile.apply { mkdirs() }
+            val temp = Files.createTempDirectory(tempParent.toPath(), "deb-firewall-").toFile()
+            try {
+                val packageRoot = temp.resolve("root")
+                val rebuilt = temp.resolve(deb.name)
+                exec {
+                    commandLine("dpkg-deb", "--raw-extract", deb.absolutePath, packageRoot.absolutePath)
+                }
+                val postinst = packageRoot.resolve("DEBIAN/postinst")
+                postinst.parentFile.mkdirs()
+                val originalPostinst = postinst.takeIf { it.isFile }?.readText().orEmpty()
+                val firewallCommands = debFirewallPostinst.asFile.readText().trim()
+                val exitLine = Regex("(?m)^exit 0\\s*$")
+                val mergedPostinst = if (exitLine.containsMatchIn(originalPostinst)) {
+                    exitLine.replaceFirst(originalPostinst, "$firewallCommands\n\nexit 0")
+                } else {
+                    originalPostinst.trimEnd() + "\n\n" + firewallCommands + "\n"
+                }
+                postinst.writeText(mergedPostinst)
+                check(postinst.setExecutable(true, false)) { "Could not make Debian postinst executable" }
+                exec {
+                    commandLine("dpkg-deb", "--build", "--root-owner-group", packageRoot.absolutePath, rebuilt.absolutePath)
+                }
+                Files.move(rebuilt.toPath(), deb.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            } finally {
+                temp.deleteRecursively()
             }
         }
     }

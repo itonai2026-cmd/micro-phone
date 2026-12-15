@@ -1,0 +1,7 @@
+# The desktop listens for Wi-Fi audio on UDP 5823 and device discovery on UDP 5824.
+# This fragment is inserted into jpackage's postinst so its desktop-menu setup is preserved.
+# UFW rules are persistent; firewall issues must not prevent the application from installing.
+if command -v ufw >/dev/null 2>&1; then
+    ufw allow 5823/udp || true
+    ufw allow 5824/udp || true
+fi

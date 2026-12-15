@@ -286,7 +286,7 @@ fun KeyChip(
     description: String = label,
 ) {
     val src = remember { MutableInteractionSource() }
-    val bg by animateColorAsState(if (active) PmColors.Iris else Color(0xFF12171E), PmMotion.color(), label = "keyBg")
+    val bg by animateColorAsState(if (active) PmColors.Iris else PmColors.Surface2, PmMotion.color(), label = "keyBg")
     Row(
         modifier
             .heightIn(min = height)

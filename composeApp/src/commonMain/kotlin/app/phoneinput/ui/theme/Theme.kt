@@ -21,48 +21,54 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * "Halo" design tokens (docs/design/DESIGN.md, v3). Mint = sound / live, iris = control
- * (mouse, keyboard, permission), amber = muted / waiting, coral = disconnect / errors.
+ * Digital FM palette. Violet is primary, pink is the secondary accent, and cyan is the
+ * broadcast/live highlight. Warning and error states use blue-violet shades as well.
  */
 object PmColors {
-    val Bg = Color(0xFF06080B)
-    val Surface = Color(0xFF0E1217)
-    val Surface2 = Color(0xFF151B22)
-    val Surface3 = Color(0xFF1A212A)
-    val Border = Color(0xFF1C232C)
-    val BorderStrong = Color(0xFF2A333E)
-    val Text = Color(0xFFF4F6F8)
-    val TextBody = Color(0xFFC9D1DB)
-    val TextMuted = Color(0xFF9AA6B4)
-    val TextFaint = Color(0xFF7C8796)
+    val Bg = Color(0xFF0B0D13)
+    val Surface = Color(0xFF12151B)
+    val Surface2 = Color(0xFF212632)
+    val Surface3 = Color(0xFF292F3D)
+    val Border = Color(0xFF252B38)
+    val BorderStrong = Color(0xFF3A4152)
+    val Text = Color(0xFFF3F6FA)
+    val TextBody = Color(0xFFD0D6E0)
+    val TextMuted = Color(0xFFA3ACBC)
+    val TextFaint = Color(0xFF7E899F)
 
-    val Accent = Color(0xFF34E5B5)
-    val AccentSoft = Color(0xFF7FF0CF)
-    val OnAccent = Color(0xFF022019)
-    val AccentBg = Color(0xFF0B2A22)
-    val AccentLine = Color(0xFF1F5546)
+    val Accent = Color(0xFF6D7AF5)
+    val AccentSoft = Color(0xFFAAB8FF)
+    val OnAccent = Color(0xFFFFFFFF)
+    val AccentBg = Color(0xFF1B2143)
+    val AccentLine = Color(0xFF3B4A88)
     /** Card fill while the mic is live. */
-    val LiveBg = Color(0xFF0A1512)
+    val LiveBg = Color(0xFF15101F)
 
-    val Iris = Color(0xFF8EA2FF)
-    val IrisSoft = Color(0xFFC5CFFF)
-    val OnIris = Color(0xFF0A1033)
-    val IrisBg = Color(0xFF141A3A)
-    val IrisLine = Color(0xFF36408A)
+    val Iris = Color(0xFF8798FF)
+    val IrisSoft = Color(0xFFC0C9FF)
+    val OnIris = Color(0xFF10183B)
+    val IrisBg = Color(0xFF1D264C)
+    val IrisLine = Color(0xFF445894)
 
-    val Warn = Color(0xFFF7B955)
-    val OnWarn = Color(0xFF2B1D04)
-    val WarnBg = Color(0xFF2E220C)
-    val WarnLine = Color(0xFF5A4218)
+    val Cyan = Color(0xFF19D4E6)
+    val CyanSoft = Color(0xFF8DEBF3)
+    val OnCyan = Color(0xFF06252B)
+    val CyanBg = Color(0xFF102B31)
+    val CyanLine = Color(0xFF235861)
 
-    val Danger = Color(0xFFFF8A8A)
-    val DangerBg = Color(0xFF1A0E10)
-    val DangerLine = Color(0xFF4A2226)
+    val Warn = Color(0xFF8EB4FF)
+    val OnWarn = Color(0xFF0B1A34)
+    val WarnBg = Color(0xFF17233F)
+    val WarnLine = Color(0xFF395483)
+
+    val Danger = Color(0xFFA18CFF)
+    val DangerBg = Color(0xFF1B1838)
+    val DangerLine = Color(0xFF51438E)
 
     val SwitchOffBorder = BorderStrong
     /** Floating navigation dock. */
-    val Dock = Color(0xDB12171E)
-    val DockLine = Color(0xFF232B35)
+    val Dock = Color(0xDB11151D)
+    val DockLine = Color(0xFF2A3040)
 }
 
 /** Corner radii: key, control, tile, hero. Chips are fully round. */
@@ -139,8 +145,10 @@ fun PhoneInputTheme(content: @Composable () -> Unit) {
             onSecondary = PmColors.OnIris,
             secondaryContainer = PmColors.IrisBg,
             onSecondaryContainer = PmColors.IrisSoft,
-            tertiary = PmColors.Warn,
-            onTertiary = PmColors.OnWarn,
+            tertiary = PmColors.Cyan,
+            onTertiary = PmColors.OnCyan,
+            tertiaryContainer = PmColors.CyanBg,
+            onTertiaryContainer = PmColors.CyanSoft,
             background = PmColors.Bg,
             onBackground = PmColors.Text,
             surface = PmColors.Surface,

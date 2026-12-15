@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import app.phoneinput.audio.AudioLevels
 import app.phoneinput.audio.Formats
 import app.phoneinput.desktop.DesktopController
+import app.phoneinput.desktop.win.WindowsFirewall
 import app.phoneinput.desktop.DesktopState
 import app.phoneinput.desktop.audio.InstallState
 import app.phoneinput.ui.components.UpdateBanner
@@ -334,6 +335,7 @@ private fun MainPane(state: DesktopState, controller: DesktopController, onWirel
             )
         }
         state.serverError?.let { Banner(it, PmColors.Danger) }
+        state.firewall?.let { NetworkPermissionCard(it, controller) }
         ShareCards(state, controller)
         state.controlRequests.forEach { key(it.sessionId) { Box(Modifier.rise(0)) { ControlRequest(it, controller) } } }
         if (state.inputUnavailable) InputSetup(state, controller)
@@ -359,6 +361,34 @@ private fun MainPane(state: DesktopState, controller: DesktopController, onWirel
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun NetworkPermissionCard(status: WindowsFirewall.Result, controller: DesktopController) {
+    when (status) {
+        WindowsFirewall.Result.Checking -> Banner("Checking Windows network access…", PmColors.Warn)
+        WindowsFirewall.Result.AlreadyAllowed,
+        WindowsFirewall.Result.Allowed -> Banner("Windows firewall allows micro-phone on your local network.", PmColors.Accent)
+        WindowsFirewall.Result.PermissionDenied -> FirewallWarningCard(
+            "Wi-Fi access needs administrator approval",
+            "Windows did not allow the firewall rules. Wi-Fi connection may fail; approve the administrator prompt to allow UDP 5823–5824 and TCP 5826 on the local network.",
+            controller,
+        )
+        WindowsFirewall.Result.Failed -> FirewallWarningCard(
+            "Couldn't configure Windows Firewall",
+            "USB and Bluetooth can still work. Retry to request permission for the local network ports.",
+            controller,
+        )
+    }
+}
+
+@Composable
+private fun FirewallWarningCard(title: String, body: String, controller: DesktopController) {
+    PmCard {
+        Text(title, color = PmColors.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Text(body, color = PmColors.TextMuted, fontSize = 13.sp, lineHeight = 19.sp)
+        AccentButton("Try again", onClick = controller::allowNetworkAccess, height = 38.dp)
     }
 }
 

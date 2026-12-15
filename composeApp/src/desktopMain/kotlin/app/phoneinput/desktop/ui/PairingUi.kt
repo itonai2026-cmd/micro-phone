@@ -75,7 +75,7 @@ fun QrCode(content: String, size: Dp, modifier: Modifier = Modifier, label: Stri
             val n = matrix.width
             val cell = this.size.width / n
             for (y in 0 until n) for (x in 0 until n) {
-                if (matrix[x, y]) drawRect(Color(0xFF0B0E13), Offset(x * cell, y * cell), Size(cell + 0.6f, cell + 0.6f))
+                if (matrix[x, y]) drawRect(PmColors.Bg, Offset(x * cell, y * cell), Size(cell + 0.6f, cell + 0.6f))
             }
         }
     }

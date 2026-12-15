@@ -45,7 +45,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -105,7 +104,7 @@ fun ApplicationScope.PhoneWindow(ui: ScreenUi, state: DesktopState, controller: 
     Window(
         onCloseRequest = controller::closeScreen,
         title = "${ui.phoneName} — micro-phone",
-        icon = rememberVectorPainter(PmIcons.AppMark),
+        icon = rememberMicroPhoneIconPainter(),
         state = windowState,
         undecorated = true,
     ) {

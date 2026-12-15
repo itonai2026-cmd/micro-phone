@@ -14,8 +14,9 @@ data class PairingInfo(
  * A URI rather than bare data, so the phone's own camera app can also open micro-phone from it.
  */
 object PairingUri {
-    const val SCHEME = "phoneinput"
+    const val SCHEME = "micro-phone"
     private const val PREFIX = "$SCHEME://connect?"
+    private const val LEGACY_PREFIX = "phoneinput://connect?"
 
     fun build(info: PairingInfo): String = buildString {
         append(PREFIX)
@@ -27,8 +28,12 @@ object PairingUri {
 
     fun parse(text: String): PairingInfo? {
         val raw = text.trim()
-        if (!raw.startsWith(PREFIX, ignoreCase = true)) return null
-        val params = raw.substring(PREFIX.length).split('&').mapNotNull {
+        val prefix = when {
+            raw.startsWith(PREFIX, ignoreCase = true) -> PREFIX
+            raw.startsWith(LEGACY_PREFIX, ignoreCase = true) -> LEGACY_PREFIX
+            else -> return null
+        }
+        val params = raw.substring(prefix.length).split('&').mapNotNull {
             val eq = it.indexOf('=')
             if (eq <= 0) null else it.substring(0, eq) to it.substring(eq + 1)
         }.toMap()
