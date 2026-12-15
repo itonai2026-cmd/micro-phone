@@ -33,7 +33,7 @@
   </Resources>
 
   <Applications>
-    <Application Id="micro-phone" Executable="micro-phone.exe" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="MicroPhone" Executable="micro-phone.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="Phone Input"
         Description="Use your Android phone as your PC's microphone."
