@@ -14,7 +14,7 @@ You need both. Get the latest version of each from [Releases](https://github.com
 
 1. **Install the computer app.**
    - **Windows:** run `micro-phone-<version>.exe` (or the `.msi`). If Windows says *"Windows protected your PC"*, click **More info → Run anyway** (the installer isn't signed yet). When micro-phone offers to install the free **VB-CABLE** driver, say yes; it's needed for the microphone.
-   - **Linux:** install `micro-phone_<version>_amd64.deb` (Debian/Ubuntu) or `phoneinput-<version>.x86_64.rpm` (Fedora/openSUSE).
+   - **Linux:** install `micro-phone_<version>_amd64.deb` (Debian/Ubuntu) or `phoneinput-<version>.x86_64.rpm` (Fedora/openSUSE). On Debian packages, installation adds UFW rules for incoming UDP ports 5823 and 5824 when UFW is installed.
 2. **Install the phone app**: `micro-phone-<version>.apk` (Android 8.0 or newer). When the app opens for the first time it shows you the download link for the computer app. Tap **Send link** to send it to your computer.
 3. **Open micro-phone on both.**
 

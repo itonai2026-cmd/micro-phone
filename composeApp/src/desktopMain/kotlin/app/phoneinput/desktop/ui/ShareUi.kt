@@ -181,7 +181,7 @@ fun ApplicationScope.SharingBar(state: DesktopState, controller: DesktopControll
             resizable = false,
         ) {
             PhoneInputTheme {
-                Box(Modifier.fillMaxSize().clip(CircleShape).background(Color(0xF0141A3A)).border(1.dp, PmColors.Iris, CircleShape)) {
+                Box(Modifier.fillMaxSize().clip(CircleShape).background(PmColors.IrisBg.copy(alpha = 0.94f)).border(1.dp, PmColors.Iris, CircleShape)) {
                     Row(
                         Modifier.fillMaxSize().padding(start = 16.dp, end = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,

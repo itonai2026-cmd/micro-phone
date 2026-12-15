@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -278,7 +279,7 @@ private fun AndroidRoot(settings: AppSettings, pendingLink: MutableStateFlow<Str
                 } else {
                     PcViewerScreen(
                         host = host,
-                        deviceName = android.provider.Settings.Global.getString(context.contentResolver, android.provider.Settings.Global.DEVICE_NAME) ?: android.os.Build.MODEL,
+                        deviceName = Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME) ?: Build.MODEL,
                         stream = stream,
                         onSpeaker = StreamController::setSpeaker,
                         onClose = { screen = Screen.ScreenHub },
@@ -314,7 +315,7 @@ private fun startSession(context: android.content.Context, settings: AppSettings
     StreamController.start(
         context,
         host,
-        micOn = if (restore) settings.micOn.value else true,
+        micOn = !restore || settings.micOn.value,
         speaker = restore && settings.speakerOn.value,
     )
 }
@@ -327,7 +328,7 @@ private fun startSession(context: android.content.Context, settings: AppSettings
 private fun ProjectionConsent(stream: app.phoneinput.android.stream.StreamUiState) {
     val context = LocalContext.current
     val purpose = stream.projectionAsk
-    val launcher = rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { result ->
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val p = pendingProjection
         pendingProjection = null
         val data = result.data
@@ -339,13 +340,13 @@ private fun ProjectionConsent(stream: app.phoneinput.android.stream.StreamUiStat
             app.phoneinput.android.stream.ProjectionPurpose.Sound -> StreamController.setPhoneSound(false)
         }
     }
-    androidx.compose.runtime.LaunchedEffect(purpose) {
+    LaunchedEffect(purpose) {
         if (purpose == null) return@LaunchedEffect
         StreamController.update { it.copy(projectionAsk = null) }
         pendingProjection = purpose
         val mgr = context.getSystemService(android.media.projection.MediaProjectionManager::class.java)
         // Android 14+: ask for the whole screen; "A single app" would share only micro-phone itself.
-        val intent = if (android.os.Build.VERSION.SDK_INT >= 34) {
+        val intent = if (Build.VERSION.SDK_INT >= 34) {
             mgr.createScreenCaptureIntent(android.media.projection.MediaProjectionConfig.createConfigForDefaultDisplay())
         } else {
             mgr.createScreenCaptureIntent()

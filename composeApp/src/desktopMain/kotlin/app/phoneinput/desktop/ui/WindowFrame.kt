@@ -137,7 +137,7 @@ private fun CaptionButton(icon: ImageVector, label: String, onClick: () -> Unit,
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val bg = when {
-        hovered && danger -> Color(0xFFC42B1C)
+        hovered && danger -> PmColors.Danger
         hovered -> PmColors.Surface2
         else -> Color.Transparent
     }

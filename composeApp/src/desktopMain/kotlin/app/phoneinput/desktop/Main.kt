@@ -12,7 +12,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -26,6 +25,7 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import app.phoneinput.desktop.ui.DesktopRoot
+import app.phoneinput.desktop.ui.rememberMicroPhoneIconPainter
 import app.phoneinput.desktop.ui.PhoneWindow
 import app.phoneinput.desktop.ui.SharingBar
 import app.phoneinput.desktop.ui.TitleStatus
@@ -34,7 +34,6 @@ import app.phoneinput.desktop.ui.WindowChrome
 import app.phoneinput.desktop.ui.WindowFrame
 import app.phoneinput.desktop.win.Autostart
 import app.phoneinput.desktop.win.StorePackage
-import app.phoneinput.ui.icons.PmIcons
 import app.phoneinput.update.UpdateState
 import app.phoneinput.ui.theme.PhoneInputTheme
 import java.awt.Dimension
@@ -54,7 +53,7 @@ fun main(args: Array<String>) {
         )
         exitProcess(1)
     }
-    controller.start()
+    controller.start(ensureFirewall = Autostart.TRAY_ARG !in args)
     runApp(controller, startInTray = Autostart.TRAY_ARG in args)
 }
 
@@ -67,7 +66,7 @@ private fun runApp(controller: DesktopController, startInTray: Boolean) = applic
     val traySupported = remember { SystemTray.isSupported() }
     // Started at sign-in: stay in the tray until the user opens the window.
     var windowVisible by remember { mutableStateOf(!(startInTray && traySupported)) }
-    val appIcon = rememberVectorPainter(PmIcons.AppMark)
+    val appIcon = rememberMicroPhoneIconPainter()
     val windowState = rememberWindowState(width = 1120.dp, height = 740.dp, position = WindowPosition(Alignment.Center))
 
     val quit = {
@@ -155,7 +154,12 @@ private fun runApp(controller: DesktopController, startInTray: Boolean) = applic
                 onHideToTray = if (traySupported) ({ windowVisible = false }) else null,
                 onClose = quit,
                 titleContent = {
-                    Icon(PmIcons.AppMark, contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(22.dp))
+                    Icon(
+                        painter = rememberMicroPhoneIconPainter(),
+                        contentDescription = null,
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(22.dp),
+                    )
                     TitleText("micro-phone")
                     Spacer(Modifier.size(6.dp))
                     TitleStatus(state)

@@ -203,7 +203,7 @@ fun TouchpadSurface(
     Box(
         modifier
             .clip(RoundedCornerShape(28.dp))
-            .background(Color(0xFF0B0E13))
+            .background(PmColors.Bg)
             .drawBehind { gravityField(gravity, 22.dp.toPx()) }
             .border(1.dp, PmColors.BorderStrong, RoundedCornerShape(28.dp))
             .semantics { contentDescription = "Touchpad" }
@@ -575,7 +575,7 @@ fun ScrollStrip(
     Box(
         modifier
             .clip(RoundedCornerShape(22.dp))
-            .background(Color(0xFF050608))
+            .background(PmColors.Bg)
             .border(1.dp, PmColors.BorderStrong, RoundedCornerShape(22.dp))
             .semantics { contentDescription = "Scroll wheel" }
             .pointerInput(Unit) {

@@ -28,6 +28,7 @@ import app.phoneinput.desktop.screen.ScreenUi
 import app.phoneinput.protocol.ControlMsg
 import app.phoneinput.desktop.win.Autostart
 import app.phoneinput.desktop.win.StorePackage
+import app.phoneinput.desktop.win.WindowsFirewall
 import app.phoneinput.protocol.PairingInfo
 import app.phoneinput.protocol.PairingUri
 import app.phoneinput.protocol.HostOs
@@ -72,6 +73,7 @@ data class DesktopState(
     /** micro-phone can fetch and launch the driver setup itself (Windows / VB-CABLE). */
     val canInstallDriver: Boolean = false,
     val driverInstall: InstallState = InstallState.Idle,
+    val firewall: WindowsFirewall.Result? = null,
     val outputError: Boolean = false,
     val serverError: String? = null,
     val usb: UsbStatus = UsbStatus(),
@@ -206,13 +208,17 @@ class DesktopController : AutoCloseable {
         false
     }
 
-    fun start() {
+    fun start(ensureFirewall: Boolean = true) {
         Log.i("micro-phone ${DesktopInstaller.currentVersion ?: "dev"} (${if (StorePackage.isPackaged) "Microsoft Store" else "GitHub"} build) starting on ${HostInfo.os} as $hostName, LAN ${_state.value.addresses}")
         server.start()
         discovery.start()
         adb.start()
         share.start()
         bluetooth.start()
+
+        if (ensureFirewall && HostInfo.os == HostOs.Windows && !StorePackage.isPackaged) {
+            allowNetworkAccess()
+        }
 
         scope.launch { updater.state.collect { u -> _state.update { it.copy(update = u) } } }
         scope.launch {
@@ -291,6 +297,16 @@ class DesktopController : AutoCloseable {
     }
 
     /** Downloads VB-CABLE from vb-audio.com and opens its setup (Windows asks for permission). */
+    /** Adds the Wi-Fi audio/discovery/screen ports after the user approves the Windows UAC prompt. */
+    fun allowNetworkAccess() {
+        if (HostInfo.os != HostOs.Windows || StorePackage.isPackaged) return
+        _state.update { it.copy(firewall = WindowsFirewall.Result.Checking) }
+        scope.launch(Dispatchers.IO) {
+            val result = WindowsFirewall.ensureRules()
+            _state.update { it.copy(firewall = result) }
+        }
+    }
+
     fun installDriver() {
         val current = _state.value.driverInstall
         if (current is InstallState.Downloading || current is InstallState.WaitingForSetup) return
@@ -459,12 +475,38 @@ class DesktopController : AutoCloseable {
     fun clearRecent() = server.clearRecent()
 
     fun openSoundSettings() {
-        val cmd = when (HostInfo.os) {
-            HostOs.Windows -> listOf("cmd", "/c", "start", "ms-settings:sound")
-            HostOs.Linux -> listOf("pavucontrol")
+        val commands = when (HostInfo.os) {
+            HostOs.Windows -> listOf(listOf("cmd", "/c", "start", "ms-settings:sound"))
+            HostOs.Linux -> linuxSoundSettingsCommands()
             else -> return
         }
-        runCatching { ProcessBuilder(cmd).start() }
+        for (command in commands) {
+            try {
+                ProcessBuilder(command).start()
+                Log.i("Opened sound settings with ${command.first()}")
+                return
+            } catch (_: Exception) {
+                // Try the next desktop's audio settings app; many Linux installs only ship one.
+            }
+        }
+        Log.w("Couldn't open sound settings; no supported audio settings app was found")
+    }
+
+    private fun linuxSoundSettingsCommands(): List<List<String>> {
+        val desktop = "${System.getenv("XDG_CURRENT_DESKTOP")} ${System.getenv("DESKTOP_SESSION")}".lowercase()
+        val preferred = when {
+            "cinnamon" in desktop -> listOf("cinnamon-settings", "sound")
+            "gnome" in desktop -> listOf("gnome-control-center", "sound")
+            "kde" in desktop || "plasma" in desktop -> listOf("systemsettings", "kcm_audio")
+            "mate" in desktop -> listOf("mate-volume-control")
+            else -> emptyList()
+        }
+        return listOfNotNull(
+            preferred.takeIf { it.isNotEmpty() },
+            listOf("pavucontrol"),
+            listOf("gnome-control-center", "sound"),
+            listOf("cinnamon-settings", "sound"),
+        ).distinct()
     }
 
     fun openUrl(url: String) {

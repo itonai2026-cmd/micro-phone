@@ -21,9 +21,9 @@ sealed class InstallState {
  * Fetches the official VB-CABLE driver pack from vb-audio.com and opens VB-Audio's own setup
  * (elevated, via UAC) so the user installs it from inside micro-phone.
  *
- * The VB-CABLE license forbids integrating its package into another installer without the
- * author's agreement, so micro-phone never bundles it or installs it silently: the user still
- * sees and confirms VB-Audio's setup.
+ * VB-Audio permits distribution under its donationware terms, including bundling or silent
+ * installation when the origin and donation option are clearly disclosed. micro-phone currently
+ * downloads the official package on demand and leaves installation confirmation to VB-Audio's setup.
  */
 class VbCableInstaller(
     private val workDir: File = File(System.getProperty("java.io.tmpdir"), "micro-phone/vbcable"),

@@ -138,11 +138,11 @@ object PmIcons {
         )
     }.build()
 
-    /** Full-color phone-as-microphone mark for the window and tray; not meant to be tinted. */
+    /** Full-color Digital FM palette mark for the window and tray; not meant to be tinted. */
     val AppMark = ImageVector.Builder("AppMark", 32.dp, 32.dp, 24f, 24f).apply {
         addPath(
             addPathNodes("M6 0h12a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6z"),
-            fill = SolidColor(Color(0xFF061941)),
+            fill = SolidColor(Color(0xFF0A245E)),
         )
         addPath(
             addPathNodes("M9 2.5h6a2.5 2.5 0 0 1 2.5 2.5v14a2.5 2.5 0 0 1-2.5 2.5H9A2.5 2.5 0 0 1 6.5 19V5A2.5 2.5 0 0 1 9 2.5z"),
@@ -150,19 +150,19 @@ object PmIcons {
         )
         addPath(
             addPathNodes("M9 6h6v10H9z"),
-            fill = SolidColor(Color(0xFF061941)),
+            fill = SolidColor(PmColors.Bg),
         )
         addPath(
             addPathNodes("M10 4h4v0.8h-4z M11.4 18.2h1.2v1.2h-1.2z"),
-            fill = SolidColor(Color(0xFF061941)),
+            fill = SolidColor(PmColors.Cyan),
         )
         addPath(
             addPathNodes("M10.2 12.2a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0-1.6 0z M12.2 12.2a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0-1.6 0z M11.2 14.3a0.8 0.8 0 1 0 1.6 0a0.8 0.8 0 1 0-1.6 0z"),
-            fill = SolidColor(PmColors.Danger),
+            fill = SolidColor(PmColors.Iris),
         )
         addPath(
             addPathNodes("M4 8.5l1.5 1v5L4 15.5z M20 9.5l1.5-1v7l-1.5-1z"),
-            fill = SolidColor(PmColors.Danger),
+            fill = SolidColor(PmColors.Cyan),
         )
     }.build()
 
